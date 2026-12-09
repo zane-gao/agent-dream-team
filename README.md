@@ -53,7 +53,7 @@ Start a fresh Claude Code session in your project and give it an outcome. The ex
 | An ordinary feature with a clear destination | Claude defines acceptance, Codex builds in one pass, Gemini reviews independently, Claude tries the result. |
 | A new interface, research definition or costly tradeoff | Claude and Gemini first form independent plans. Claude resolves factual differences, Codex implements, and both reviewers inspect the candidate. |
 
-The human decides choices that change the product. The team owns implementation, recoverable failures and the final handoff. If a reviewer is unavailable, the delivery records what was actually verified. [Full skill](plugins/agent-dream-team/skills/claude-gemini-codex-workflow/SKILL.md)
+The human decides choices that change the product. The team owns implementation, recoverable failures and the final handoff. If a reviewer is unavailable, the delivery records what was actually verified. [Full skill](plugins/agent-dream-team/skills/claude-gemini-codex-workflow/SKILL.md) · [What happened in a single-prompt CLI run](examples/one-wish-smoke.md)
 
 ## Try a wish from your own desk
 

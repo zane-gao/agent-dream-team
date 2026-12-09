@@ -53,7 +53,7 @@
 | 目标清楚的常规功能 | Claude 定验收条件，Codex 默认一次执行，Gemini 独立复核，Claude 亲手验收。 |
 | 新接口、研究口径变化或代价高的决策 | Claude、Gemini 先各自出方案，核实分歧后交 Codex 执行，最终双方复核。 |
 
-真正改变产品方向的选择由你决定。实现、排障、修复到成品的这段路交给团队。某一环跑不通时，交付记录写清已验证的部分和缺口。[阅读完整 skill](plugins/agent-dream-team/skills/claude-gemini-codex-workflow/SKILL.md)
+真正改变产品方向的选择由你决定。实现、排障、修复到成品的这段路交给团队。某一环跑不通时，交付记录写清已验证的部分和缺口。[阅读完整 skill](plugins/agent-dream-team/skills/claude-gemini-codex-workflow/SKILL.md) · [单句愿望实测与中断记录](examples/one-wish-smoke.md)
 
 ## 下一个愿望可以来自你的工作台
 
