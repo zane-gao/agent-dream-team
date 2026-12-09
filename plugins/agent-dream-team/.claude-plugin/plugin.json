@@ -1,0 +1,9 @@
+{
+  "name": "agent-dream-team",
+  "version": "0.1.0",
+  "description": "A Claude Code skill for taking a plain-language wish through implementation, independent review, and hands-on acceptance.",
+  "author": { "name": "zane-gao" },
+  "license": "MIT",
+  "homepage": "https://zane-gao.github.io/agent-dream-team/showcase/",
+  "repository": "https://github.com/zane-gao/agent-dream-team"
+}

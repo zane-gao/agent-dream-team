@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Agent Dream Team · media source</title>
+  <link rel="icon" href="assets/plugin-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { overflow: hidden; }
+    #poster { padding: 34px 42px; }
+    .poster-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid; padding-bottom: 14px; }
+    .poster-title { font-size: 113px; margin: 30px 0 11px; font-weight: 780; line-height: .88; letter-spacing: -.08em; }
+    .poster-title em { color: #ac402a; letter-spacing: -.018em; font: italic 400 1em/.8 var(--serif); }
+    .poster-summary { font-size: 24px; margin: 0; font-weight: 625; letter-spacing: -.02em; }
+    #poster .lineup { margin-top: 28px; }
+    #poster .portrait { aspect-ratio: 504 / 343; }
+    #poster .role-copy { padding: .65rem 1rem .8rem; }
+    #poster h2 { font-size: 60px; }
+    #reel { background: #252823; color: var(--paper); padding: 25px 32px 28px; min-height: 100vh; }
+    #reel .poster-header { border-color: #707568; margin-bottom: 19px; }
+    #reel .poster-header strong { font-size: 22px; letter-spacing: -.04em; }
+    #reel .stage { padding: 24px; gap: 25px; min-height: 342px; }
+    #reel .stage-copy h3 { font-size: 54px; }
+    #reel .stage-copy p { font-size: 16px; }
+    #reel .stage-copy .eyebrow { font-size: 12px; }
+    #reel .artifact iframe { height: 242px; }
+    #reel .playback { min-height: 48px; padding-inline: .85rem; }
+    .frame-index { margin-right: .55rem; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="art.js"></script>
+  <script defer src="story.js"></script>
+  <script defer src="render.js"></script>
+</head>
+<body>
+  <main id="poster">
+    <header class="poster-header">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="eyebrow">An open-source skill for Claude Code</span>
+    </header>
+    <h1 class="poster-title">Agent <em>Dream</em> Team</h1>
+    <p class="poster-summary">From a wish to working software, with an independent review.</p>
+    <div class="lineup">
+      <article class="role claude">
+        <div class="portrait" aria-hidden="true"><canvas width="504" height="440" data-portrait="0"></canvas></div>
+        <div class="role-copy"><span class="eyebrow">Plan &amp; coordinate</span><h2>Claude</h2></div>
+      </article>
+      <article class="role codex">
+        <div class="portrait" aria-hidden="true"><canvas width="504" height="440" data-portrait="1"></canvas></div>
+        <div class="role-copy"><span class="eyebrow">Build &amp; verify</span><h2>Codex</h2></div>
+      </article>
+      <article class="role gemini">
+        <div class="portrait" aria-hidden="true"><canvas width="504" height="440" data-portrait="2"></canvas></div>
+        <div class="role-copy"><span class="eyebrow">Review independently</span><h2>Gemini</h2></div>
+      </article>
+    </div>
+  </main>
+  <main id="reel" hidden>
+    <header class="poster-header">
+      <strong>Agent Dream Team</strong>
+      <span class="eyebrow">The field guide run</span>
+    </header>
+    <div class="player" id="reel-player">
+      <ol class="steps" id="reel-steps"></ol>
+      <div class="stage">
+        <div class="stage-copy">
+          <p class="eyebrow" id="reel-role"></p>
+          <h3 id="reel-title"></h3>
+          <p id="reel-detail"></p>
+        </div>
+        <div class="stage-media" id="reel-media"></div>
+      </div>
+      <div class="playback">
+        <span class="eyebrow frame-index" id="reel-index"></span>
+        <div class="progress"><span id="reel-progress"></span></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

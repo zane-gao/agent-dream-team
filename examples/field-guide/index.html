@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>松湾随身手册</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #222e24;
+      background: #f7f4eb;
+      --dark: #21392e;
+      --red: #9c4633;
+      --border: #d5d0bf;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    .wrap { max-width: 66rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+    .hero {
+      color: #fffcf2;
+      background: var(--dark);
+      border-bottom: 0.375rem solid #bc7153;
+      padding-block: clamp(2.25rem, 7vw, 5rem);
+    }
+    h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+    h1 {
+      font-family: "Instrument Serif", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+      font-size: clamp(2rem, 6vw, 4.75rem);
+      letter-spacing: 0.025em;
+      line-height: 1.15;
+      font-weight: 650;
+    }
+    .carry { margin-top: 0.8rem; color: #efeadc; line-height: 1.65; }
+    main { padding-block: 2rem 3rem; }
+    .tools {
+      padding: 1rem 1.125rem;
+      background: #fffdf6;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+    }
+    label { display: block; font-weight: 700; margin-bottom: 0.4rem; }
+    .field { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    input, button { font: inherit; border-radius: 0.3rem; min-height: 2.75rem; min-width: 2.75rem; }
+    input {
+      flex: 1 1 12rem;
+      min-width: 0;
+      border: 1px solid #777e70;
+      padding: 0.5rem 0.75rem;
+      background: #fff;
+      color: #222e24;
+    }
+    button {
+      color: var(--dark);
+      cursor: pointer;
+      padding: 0.45rem 0.8rem;
+      font-weight: 650;
+      border: 1px solid #777e70;
+      background: #f3f1e8;
+    }
+    button:disabled { opacity: 0.7; cursor: default; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    #result-count { margin-top: 0.65rem; font-size: 0.9rem; color: #4f5b50; }
+    .note {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+    h2 {
+      grid-column: 1 / -1;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+      font-size: 1.25rem;
+    }
+    h2 [lang="en"] {
+      display: inline-block;
+      margin-left: 0.65rem;
+      color: #6a5d4d;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      font-weight: 400;
+    }
+    article {
+      border: 1px solid var(--border);
+      border-left: 0.22rem solid #6b8875;
+      border-radius: 0.3rem;
+      background: #fffdf6;
+      padding: 1rem;
+    }
+    h3 { font-size: 1.08rem; }
+    article p { font-size: 1rem; line-height: 1.7; margin-top: 0.4rem; }
+    .tags { color: #7f412e; font-size: 0.85rem; }
+    mark { color: #352011; background: #f5db9a; border-radius: 0.12rem; }
+    #no-results { margin-top: 1.4rem; }
+    @media (max-width: 38rem) {
+      .note { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>松湾随身手册</h1>
+      <p class="carry">虚构旅行示例。把此 HTML 文件下载到设备，用浏览器打开即可离线搜索。</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="tools" role="search" aria-label="手册">
+      <label for="query">搜索笔记</label>
+      <div class="field">
+        <input id="query" type="search" placeholder="雨天、locker、饮水…" autocomplete="off">
+        <button id="clear" type="button" disabled>清空</button>
+      </div>
+      <p id="result-count" role="status">共 6 条笔记</p>
+      <noscript><p>启用 JavaScript 后可搜索。全部笔记在下方。</p></noscript>
+    </div>
+    <p id="no-results" hidden>没有符合条件的笔记。清空搜索后可查看全部条目。</p>
+  <section class="note">
+    <h2><span>到站与转乘</span> | <span lang="en">Arrivals</span></h2>
+    <article>
+      <h3>松湾站东出口</h3>
+      <p>东出口通往站前广场。雨天沿有顶连廊走到 2 号巴士站，步行约 4 分钟。</p>
+      <p class="tags">标签：车站、雨天、巴士、East exit</p>
+    </article>
+    <article>
+      <h3>行李寄存</h3>
+      <p>大件行李柜在候车厅北侧。关柜前拍下柜号，把取件码另存到手机。</p>
+      <p class="tags">标签：车站、柜子、locker</p>
+    </article>
+  </section>
+  <section class="note">
+    <h2><span>河岸散步</span> | <span lang="en">Riverside walk</span></h2>
+    <article>
+      <h3>石桥到观景台</h3>
+      <p>从旧石桥沿河向下游走 700 米。最后一段有台阶，走平路可从河西入口绕行。</p>
+      <p class="tags">标签：散步、台阶、Riverside</p>
+    </article>
+    <article>
+      <h3>雨天备选：旧仓灯塔书屋</h3>
+      <p>书屋在河西入口旁。入口的红色雨棚下面有一张长凳。</p>
+      <p class="tags">标签：雨天、室内、bookshop</p>
+    </article>
+  </section>
+  <section class="note">
+    <h2><span>餐饮与补给</span> | <span lang="en">Food and supplies</span></h2>
+    <article>
+      <h3>杏树小食铺</h3>
+      <p>柜台菜单标题写着 Noodle soup。点餐时可以问是否有不加辣椒的版本。</p>
+      <p class="tags">标签：午饭、面条、noodles</p>
+    </article>
+    <article>
+      <h3>站台饮水点</h3>
+      <p>3 号站台靠近电梯的位置有饮水机。上车前把水壶装满。</p>
+      <p class="tags">标签：车站、饮水、water refill</p>
+    </article>
+  </section>
+  </main>
+  <script>
+    const query = document.querySelector('#query');
+    const clear = document.querySelector('#clear');
+    const count = document.querySelector('#result-count');
+    const empty = document.querySelector('#no-results');
+    const normalize = (text) => text.normalize('NFKC').toLowerCase();
+    const compactNumbers = (text) => text.replace(/(\d)\s+(?=[\u3400-\u9fff])/g, '$1');
+    const highlightFields = (node, selector) => Array.from(node.querySelectorAll(selector), (field) => ({
+      field,
+      original: field.textContent,
+    }));
+
+    function highlight(fields, terms) {
+      for (const { field, original } of fields) {
+        const normalized = normalize(original);
+        field.textContent = original;
+        // 兼容字符归一化可能改变字符串长度。保留原文，仅在下标可直接对应时高亮。
+        if (!terms.length || normalized.length !== original.length) continue;
+        const highlights = new Uint8Array(original.length);
+        for (const term of terms) {
+          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const pattern = escaped.replace(/(\d)(?=[\u3400-\u9fff])/g, '$1\\s*');
+          for (const match of normalized.matchAll(new RegExp(pattern, 'g'))) {
+            highlights.fill(1, match.index, match.index + match[0].length);
+          }
+        }
+        if (!highlights.includes(1)) continue;
+        const content = document.createDocumentFragment();
+        let start = 0;
+        for (let end = 1; end <= original.length; end += 1) {
+          if (highlights[end] === highlights[start]) continue;
+          const excerpt = original.slice(start, end);
+          if (highlights[start]) {
+            const mark = document.createElement('mark');
+            mark.textContent = excerpt;
+            content.append(mark);
+          } else {
+            content.append(excerpt);
+          }
+          start = end;
+        }
+        field.replaceChildren(content);
+      }
+    }
+    const notes = Array.from(document.querySelectorAll('.note'), (section) => {
+      const heading = section.querySelector('h2');
+      const source = normalize(heading.innerText);
+      const entries = Array.from(section.querySelectorAll('article'), (node) => ({
+        node,
+        text: compactNumbers(normalize(node.innerText) + ' ' + source),
+        fields: highlightFields(node, 'h3, p'),
+      }));
+      return { section, entries, headings: highlightFields(heading, "span") };
+    });
+
+    function filterNotes() {
+      const terms = normalize(query.value).trim().split(/[\s、,]+/).filter(Boolean);
+      let visible = 0;
+      for (const { section, entries, headings } of notes) {
+        let sectionVisible = false;
+        for (const { node, text, fields } of entries) {
+          const match = terms.every((term) => text.includes(term));
+          node.hidden = !match;
+          visible += Number(match);
+          sectionVisible = sectionVisible || match;
+        if (match) highlight(fields, terms);
+        }
+        section.hidden = !sectionVisible;
+        if (sectionVisible) highlight(headings, terms);
+      }
+      clear.disabled = query.value.length === 0;
+      empty.hidden = visible !== 0;
+      count.textContent = terms.length ? `找到 ${visible} 条笔记` : `共 ${visible} 条笔记`;
+    }
+
+    query.addEventListener('input', (event) => {
+      if (!event.isComposing) filterNotes();
+    });
+    query.addEventListener('compositionend', filterNotes);
+    clear.addEventListener('click', () => {
+      query.value = '';
+      filterNotes();
+      query.focus();
+    });
+    filterNotes();
+  </script>
+</body>
+</html>

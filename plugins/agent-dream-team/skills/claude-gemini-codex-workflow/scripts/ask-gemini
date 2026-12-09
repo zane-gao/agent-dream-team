@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""Run a Gemini review and save its response when all requests succeed."""
+
+import argparse
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.parse import urlsplit
+
+
+SEGMENT_MARKER = "=== "
+CHECK_PROMPT = b"Reply with OK."
+API_INSTRUCTIONS = (
+    "Review only the text supplied in the user message. "
+    "If a required source is missing, identify it in your response."
+)
+# Gemini CLI 可在无交互时自行退出计划模式，因此这里仅开放本地取证工具。
+READ_ONLY_POLICY = """\
+[[rule]]
+toolName = "*"
+decision = "deny"
+priority = 998
+
+[[rule]]
+toolName = ["glob", "grep_search", "list_directory", "read_file", "read_many_files"]
+decision = "allow"
+priority = 999
+"""
+
+
+class AskError(Exception):
+    def __init__(self, code, message, retry=False):
+        super().__init__(message)
+        self.code = code
+        self.retry = retry
+
+
+def positive_integer(value):
+    try:
+        number = int(value)
+    except ValueError:
+        number = 0
+    if number <= 0:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return number
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--mode", choices=("cli", "api"), default="cli")
+    parser.add_argument("--model", help="model override for the selected mode")
+    parser.add_argument("--timeout", type=positive_integer, default=300, metavar="SEC",
+                        help="timeout for one attempt (default: 300 seconds)")
+    parser.add_argument("--retries", type=positive_integer, default=3, metavar="N",
+                        help="maximum attempts per segment, including the first (default: 3)")
+    parser.add_argument("--split", nargs="?", const=SEGMENT_MARKER, metavar="MARKER",
+                        help="split oversized prompts at lines starting with '=== ' or MARKER")
+    parser.add_argument("--workdir", type=Path, metavar="DIR", help="CLI evidence directory")
+    parser.add_argument("--check", action="store_true", help="send a short prompt in the selected mode")
+    parser.add_argument("prompt", nargs="?", metavar="PROMPT")
+    parser.add_argument("output", nargs="?", metavar="OUTPUT")
+    args = parser.parse_intermixed_args()
+    # argparse 会把裸 --split 后面的提示词路径当成可选分隔符。
+    if args.split is not None and args.prompt is not None and args.output is None:
+        args.output, args.prompt, args.split = args.prompt, args.split, SEGMENT_MARKER
+    if args.check and (args.prompt or args.output or args.split is not None):
+        parser.error("--check takes no prompt, output, or --split")
+    if not args.check and not (args.prompt and args.output):
+        parser.error("provide PROMPT and OUTPUT, or use --check")
+    if args.mode == "api" and args.workdir is not None:
+        parser.error("--workdir applies to CLI mode")
+    if args.split == "x":
+        args.split = SEGMENT_MARKER
+    if args.split == "":
+        parser.error("--split requires a non-empty marker")
+    args.limit = positive_integer(os.environ.get("MAX_CHARS", "30000"))
+    return args
+
+
+def split_prompt(prompt, limit, marker):
+    if len(prompt) <= limit:
+        return [prompt]
+    if marker is None:
+        raise AskError(2, f"prompt exceeds {limit} bytes. Use --split with marked sections.")
+    marker_bytes = marker.encode("utf-8")
+    sections = []
+    current = []
+    for line in prompt.splitlines(keepends=True):
+        if line.startswith(marker_bytes) and current:
+            sections.append(b"".join(current))
+            current = []
+        current.append(line)
+    sections.append(b"".join(current))
+    if any(len(section) > limit for section in sections):
+        raise AskError(2, f"a prompt segment exceeds {limit} bytes")
+    return sections
+
+
+def api_settings(model):
+    endpoint = os.environ.get("GEMINI_API_ENDPOINT", "")
+    key = os.environ.get("GEMINI_API_KEY", "")
+    model = model or os.environ.get("GEMINI_MODEL", "")
+    if not (endpoint and key and model):
+        raise AskError(2, "API mode needs GEMINI_API_ENDPOINT, GEMINI_API_KEY, "
+                       "and GEMINI_MODEL (or --model).")
+    try:
+        url = urlsplit(endpoint)
+        host = url.hostname
+        loopback = host in ("127.0.0.1", "::1", "localhost")
+        allowed = url.scheme == "https" or (url.scheme == "http" and loopback)
+        if not (allowed and host and not url.username and not url.password):
+            raise ValueError
+        bearer = f"Authorization: Bearer {key}\n".encode("ascii")
+        if "\r" in key or "\n" in key:
+            raise ValueError
+    except (UnicodeError, ValueError):
+        raise AskError(2, "use an HTTPS endpoint without URL credentials and a valid API key") from None
+    return endpoint, bearer, model
+
+
+def api_request(settings, prompt, timeout, scratch):
+    endpoint, bearer, model = settings
+    request = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": API_INSTRUCTIONS},
+            {"role": "user", "content": prompt.decode("utf-8")},
+        ],
+    }
+    request_file = scratch / "request.json"
+    request_file.write_text(json.dumps(request), encoding="utf-8")
+    command = [
+        "curl", "-q", "--silent", "--show-error", "--globoff",
+        "--max-time", str(timeout), "--write-out", "\n%{http_code}",
+        "--header", "@-", "--header", "Content-Type: application/json",
+        "--data-binary", f"@{request_file}", "--url", endpoint,
+    ]
+    result = subprocess.run(command, input=bearer, capture_output=True, check=False)
+    if result.returncode == 28:
+        raise AskError(5, "API request timed out", retry=True)
+    if result.returncode:
+        transient = result.returncode in (5, 6, 7, 18, 52, 55, 56, 92)
+        raise AskError(4, f"curl exited with code {result.returncode}", retry=transient)
+    body, _, status = result.stdout.rpartition(b"\n")
+    if status != b"200":
+        if not (len(status) == 3 and status.isdigit()):
+            raise AskError(4, "curl returned an invalid HTTP status")
+        number = int(status)
+        raise AskError(4, f"API returned HTTP {number}", retry=number == 429 or number >= 500)
+    try:
+        message = json.loads(body)["choices"][0]["message"]
+        content = message.get("content")
+        tool_calls = message.get("tool_calls") or message.get("function_call")
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError):
+        raise AskError(4, "API returned an invalid chat-completions response") from None
+    if (content is None or isinstance(content, str) and not content.strip()) and tool_calls:
+        raise AskError(6, "the model requested tools. Use CLI mode or supply the source text.")
+    return response_text(content)
+
+
+def checked_policy(scratch):
+    if sys.platform == "darwin":
+        system_root = Path("/Library/Application Support/GeminiCli")
+    elif sys.platform == "win32":
+        system_root = Path(r"C:\ProgramData\gemini-cli")
+    else:
+        system_root = Path("/etc/gemini-cli")
+    try:
+        if any(entry.name.endswith(".toml") for entry in (system_root / "policies").iterdir()):
+            raise AskError(4, "system Gemini policies take precedence over the read-only review policy")
+    except FileNotFoundError:
+        pass
+    policy = scratch / "review.toml"
+    policy.write_text(READ_ONLY_POLICY, encoding="utf-8")
+    return policy
+
+
+def cli_request(args, prompt, workdir, policy):
+    command = [
+        "gemini", "--approval-mode", "plan", "--output-format", "json",
+        "--admin-policy", str(policy),
+    ]
+    if args.model:
+        command.extend(["--model", args.model])
+    try:
+        result = subprocess.run(command, input=prompt, capture_output=True,
+                                cwd=workdir, timeout=args.timeout, check=False)
+    except subprocess.TimeoutExpired:
+        raise AskError(5, "Gemini CLI request timed out", retry=True) from None
+    if b"Ignoring --admin-policy" in result.stderr:
+        raise AskError(4, "Gemini CLI ignored the read-only review policy")
+    if result.returncode:
+        raise AskError(4, f"Gemini CLI exited with code {result.returncode}")
+    if not result.stdout.strip():
+        raise AskError(3, "Gemini CLI returned an empty response", retry=True)
+    try:
+        data = json.loads(result.stdout)
+        content = data.get("response")
+        if data.get("error"):
+            raise AskError(4, "Gemini CLI reported a request error")
+    except (ValueError, AttributeError):
+        raise AskError(4, "Gemini CLI returned invalid JSON") from None
+    return response_text(content)
+
+
+def response_text(content):
+    if content is not None and not isinstance(content, str):
+        raise AskError(4, "response content must be text")
+    if not content or not content.strip():
+        raise AskError(3, "the model returned an empty response", retry=True)
+    try:
+        return content.encode("utf-8")
+    except UnicodeError:
+        raise AskError(4, "response content is not valid UTF-8") from None
+
+
+def write_response(path, response):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".ask-gemini-", delete=False) as file:
+        pending = Path(file.name)
+        try:
+            file.write(response)
+            file.close()
+            pending.replace(path)
+        finally:
+            pending.unlink(missing_ok=True)
+
+
+def write_stats(path, mode, exit_code, start, attempts, segments, size_in, size_out):
+    row = {
+        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "mode": mode,
+        "exit_code": exit_code,
+        "elapsed_ms": int((time.monotonic() - start) * 1000),
+        "attempts": attempts,
+        "segments": segments,
+        "bytes_in": size_in,
+        "bytes_out": size_out,
+    }
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as file:
+            file.write(json.dumps(row) + "\n")
+    except OSError:
+        print("ask-gemini: unable to write GEMINI_LOG", file=sys.stderr)
+
+
+def main():
+    start = time.monotonic()
+    attempts = segments = size_in = size_out = 0
+    exit_code = 0
+    stats = None
+    try:
+        args = parse_args()
+        if args.check:
+            prompt = CHECK_PROMPT
+        else:
+            source = Path(args.prompt)
+            output = Path(args.output)
+            same_path = source.resolve() == output.resolve()
+            same_file = source.exists() and output.exists() and source.samefile(output)
+            if same_path or same_file:
+                raise AskError(2, "PROMPT and OUTPUT must refer to different files")
+            try:
+                prompt = source.read_bytes()
+                if not prompt.decode("utf-8").strip():
+                    raise AskError(2, "the prompt file is empty")
+            except (OSError, UnicodeError):
+                raise AskError(2, "the prompt file must be readable UTF-8 text") from None
+
+        if os.environ.get("GEMINI_LOG"):
+            candidate = Path(os.environ["GEMINI_LOG"])
+            if not args.check and any(
+                candidate.resolve() == path.resolve() or (
+                    candidate.exists() and path.exists() and candidate.samefile(path)
+                ) for path in (source, output)
+            ):
+                raise AskError(2, "GEMINI_LOG must refer to a separate file")
+            stats = candidate
+
+        size_in = len(prompt)
+        sections = [prompt] if args.check else split_prompt(prompt, args.limit, args.split)
+        segments = len(sections)
+        responses = []
+        with tempfile.TemporaryDirectory(prefix="ask-gemini-") as directory:
+            scratch = Path(directory)
+            if args.mode == "api":
+                settings = api_settings(args.model)
+            else:
+                policy = checked_policy(scratch)
+                workdir = args.workdir or scratch
+                if not workdir.is_dir():
+                    raise AskError(2, "--workdir must be an existing directory")
+
+            for section in sections:
+                for attempt in range(args.retries):
+                    attempts += 1
+                    try:
+                        if args.mode == "api":
+                            response = api_request(settings, section, args.timeout, scratch)
+                        else:
+                            response = cli_request(args, section, workdir, policy)
+                    except AskError as failure:
+                        if not failure.retry or attempt + 1 == args.retries:
+                            raise
+                        time.sleep(min(2 ** attempt, 8))
+                    else:
+                        responses.append(response)
+                        break
+
+        response = b"\n\n".join(responses)
+        size_out = len(response)
+        if not args.check:
+            write_response(output, response)
+        print(f"OK mode={args.mode} attempts={attempts} segments={segments} bytes_out={size_out}")
+    except argparse.ArgumentTypeError:
+        print("ask-gemini: MAX_CHARS must be a positive integer", file=sys.stderr)
+        exit_code = 2
+    except AskError as error:
+        print(f"ask-gemini: {error}", file=sys.stderr)
+        exit_code = error.code
+    except FileNotFoundError as error:
+        message = "a required file is missing"
+        if error.filename in ("gemini", "curl"):
+            message = f"{error.filename} was not found on PATH"
+        print(f"ask-gemini: {message}", file=sys.stderr)
+        exit_code = 4
+    except OSError:
+        print("ask-gemini: unable to access a required file or process", file=sys.stderr)
+        exit_code = 4
+    if stats is not None:
+        write_stats(stats, args.mode, exit_code, start, attempts, segments, size_in, size_out)
+    return exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

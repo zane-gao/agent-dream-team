@@ -1,0 +1,21 @@
+name: Verify the workflow
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Exercise the Gemini transport without provider credentials
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Rebuild the downloadable field guide from the three notes
+        run: |
+          python examples/field-guide/build.py --output "$RUNNER_TEMP/field-guide.html"
+          cmp examples/field-guide/index.html "$RUNNER_TEMP/field-guide.html"

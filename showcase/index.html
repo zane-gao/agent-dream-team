@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An open-source Claude Code skill. Claude plans, Codex builds, and Gemini reviews the result.">
+  <meta property="og:title" content="Agent Dream Team">
+  <meta property="og:description" content="From a wish to working software, with an independent review.">
+  <meta property="og:image" content="https://zane-gao.github.io/agent-dream-team/showcase/assets/cover.png">
+  <title>Agent Dream Team</title>
+  <link rel="icon" href="assets/plugin-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="art.js" defer></script>
+  <script src="story.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-copy="skip">Skip to content</a>
+  <header class="topbar wrap">
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Agent Dream Team</a>
+    <nav aria-label="Main navigation">
+      <button id="language" class="language" type="button" lang="zh-CN" aria-label="切换为中文">中文</button>
+      <a href="https://github.com/zane-gao/agent-dream-team" data-copy="github">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="eyebrow" data-copy="eyebrow">An open-source skill for Claude Code</p>
+        <h1 id="headline">Agent <em>Dream</em> Team</h1>
+        <p class="hero-summary" data-copy="intro">Describe what you wish existed. Claude plans it, Codex builds it, and Gemini gives the result a fresh review.</p>
+        <div class="actions">
+          <a class="primary" href="#replay" data-copy="watch">Watch the handoff ↓</a>
+          <a class="text-link" href="https://github.com/zane-gao/agent-dream-team#install" data-copy="install">Install the skill ↗</a>
+        </div>
+      </div>
+      <div class="lineup" aria-label="Claude, Codex, and Gemini">
+        <article class="role claude">
+          <div class="portrait" aria-hidden="true"><canvas width="504" height="440" data-portrait="0"></canvas></div>
+          <div class="role-copy">
+            <span class="eyebrow" data-copy="claudeRole">Plan &amp; coordinate</span>
+            <h2>Claude</h2>
+            <p data-copy="claudeCopy">Turns an open-ended wish into acceptance criteria and handles the handoffs.</p>
+          </div>
+        </article>
+        <article class="role codex">
+          <div class="portrait" aria-hidden="true"><canvas width="504" height="440" data-portrait="1"></canvas></div>
+          <div class="role-copy">
+            <span class="eyebrow" data-copy="codexRole">Build &amp; verify</span>
+            <h2>Codex</h2>
+            <p data-copy="codexCopy">Works from the agreed brief and checks the product against it.</p>
+          </div>
+        </article>
+        <article class="role gemini">
+          <div class="portrait" aria-hidden="true"><canvas width="504" height="440" data-portrait="2"></canvas></div>
+          <div class="role-copy">
+            <span class="eyebrow" data-copy="geminiRole">Review independently</span>
+            <h2>Gemini</h2>
+            <p data-copy="geminiCopy">Reads the brief and artifact with fresh context and flags gaps the builder may have missed.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="replay" class="replay-section" aria-labelledby="replay-title">
+      <div class="wrap">
+        <div class="replay-intro">
+          <div>
+            <p id="replay-label" class="eyebrow" data-copy="replayLabel">The field guide run</p>
+            <h2 id="replay-title" data-copy="replayTitle">From notes to <em>no signal.</em></h2>
+          </div>
+          <blockquote data-copy="wish">“Turn three travel notes into a pocket field guide I can search on a train without Wi-Fi.”</blockquote>
+        </div>
+
+        <div class="player" id="player">
+          <ol id="steps" class="steps" aria-label="Replay steps"></ol>
+          <div class="stage" id="stage">
+            <div class="stage-copy" id="stage-copy" aria-live="polite" aria-atomic="true">
+              <p class="eyebrow" id="stage-role"></p>
+              <h3 id="stage-title"></h3>
+              <p id="stage-detail"></p>
+            </div>
+            <div class="stage-media" id="stage-media"></div>
+          </div>
+          <div class="playback">
+            <button id="play" class="play" type="button">▶ &nbsp; Play</button>
+            <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+            <span id="count" class="eyebrow"></span>
+            <button id="previous" class="arrow" type="button" aria-label="Previous step">←</button>
+            <button id="next" class="arrow" type="button" aria-label="Next step">→</button>
+          </div>
+        </div>
+        <noscript>This page uses JavaScript for the replay. You can open the field guide directly below.</noscript>
+        <div class="result-links">
+          <a class="primary" href="../examples/field-guide/index.html" data-copy="open">Open the field guide ↗</a>
+          <a class="text-link" href="https://github.com/zane-gao/agent-dream-team/tree/main/examples/field-guide" data-copy="evidence">See notes and evidence ↗</a>
+          <p id="evidence-status" data-copy="evidenceStatus">The replay illustrates the handoff and the example links to the public artifacts.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span>Agent Dream Team</span>
+    <a href="https://github.com/zane-gao/agent-dream-team" data-copy="github">GitHub ↗</a>
+  </footer>
+</body>
+</html>

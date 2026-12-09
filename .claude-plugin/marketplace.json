@@ -1,0 +1,16 @@
+{
+  "name": "agent-dream-team",
+  "owner": {
+    "name": "zane-gao"
+  },
+  "plugins": [
+    {
+      "name": "agent-dream-team",
+      "source": "./plugins/agent-dream-team",
+      "description": "Tell Claude what you wish you could do. Codex builds it and Gemini checks the result independently."
+    }
+  ],
+  "metadata": {
+    "description": "Three-model workflow for taking a wish from specification to a working, independently reviewed artifact."
+  }
+}
