@@ -15,9 +15,11 @@ Read the project's instructions and inspect the current entry point. Translate t
 
 | Work | Plan | Build | Accept |
 | --- | --- | --- | --- |
-| A mechanical, purely local edit | Claude | Claude | Run the relevant check. For an external deliverable, add Gemini review. |
+| A mechanical, purely local edit to existing content (e.g. correcting a known typo) | Claude | Claude | Run the relevant check. For an external deliverable, add Gemini review. |
 | A clear outcome within an existing design | Claude writes checks | One Codex assignment | Claude reruns checks and Gemini reviews. |
 | A new contract, research definition, cross-module design or high-cost decision | Claude and Gemini form independent plans from the same brief. Resolve differences using source or experiment. | One Codex assignment unless there are concrete independent units or staged risks | Claude and Gemini review the implemented revision. |
+
+Creating something for the user to open, run, or share is an ordinary delivery even when it fits in one file. For that route, actually dispatch Codex and obtain a Gemini response before calling the artifact independently reviewed.
 
 If investigation changes the route, give the reason in one line. Split work when there is an actual dependency, a capacity limit, or a payoff from parallel work. Keep all acceptance checks across handoffs.
 
