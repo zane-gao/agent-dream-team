@@ -45,6 +45,8 @@ and what you could only infer. Write your findings in your reply.
 
 ## Codex operates the transport
 
+Keep the Codex operator in the trusted project repository (the same `-C "$PROJECT_DIR"` as the build). Pass the separate evidence snapshot to Gemini via `--workdir`. A plain evidence folder can lack the Git metadata Codex expects at startup.
+
 Claude authors the prompt. Codex invokes the helper on it, diagnoses transport failures, and returns the unchanged response and real exit code. Leave interpretation for a separate, attributed note. Keep credentials and account settings under the user's control. For the same prompt, stop after three failed attempts or fifteen minutes of troubleshooting, whichever comes first. The helper has its own retry limit, so count attempts across invocations.
 
 ```bash

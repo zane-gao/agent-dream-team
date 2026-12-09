@@ -17,6 +17,8 @@ From the skill directory:
 
 Headless Plan Mode can transition to automatic implementation. The runner adds a temporary Gemini admin-tier policy that allows local file listing, search, and reads, and blocks all other model tools, including the transition out of Plan Mode. This policy controls Gemini tools. Gemini itself still uses its normal authentication, session storage, and host settings. Systems with Gemini administrator policies take precedence, so the runner reports a configuration error there. [Plan Mode](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/plan-mode.md#non-interactive-execution) · [Gemini policy priorities](https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/policy-engine.md)
 
+If the CLI exits 41 before replying, check its sign-in and the trust status of the selected workspace. In the field-guide run the account was already signed in, but the fresh directory contained only the six public review files and had never been trusted. Explicitly trusting that known snapshot for the individual Gemini invocation resolved it. Keep the question and candidate so the operator can resume the same review. [Field-guide run record](https://github.com/zane-gao/agent-dream-team/blob/main/examples/field-guide/evidence/gemini.md)
+
 For a GitHub PR or a remote document, prepare a local copy of the relevant sources in the evidence directory before invoking Gemini. Give Gemini the location and review criteria so it can choose and cite its own evidence.
 
 ## API mode for supplied text
